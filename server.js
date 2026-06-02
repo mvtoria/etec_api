@@ -14,15 +14,49 @@ app.use(express.json());
 //conexao com o mysql
 const conexao = mysql.createConnection({
     host: 'localhost',
-    user:   '',
+    user:   'root',
     password:'',
     database:   'etec_api'
+
 });
 
 //conecta banco
-//proxima aula
+conexao.connect((erro) => {
+    if (erro) {
+        console.log('Erro ao conectar');
 
-  
+        return;
+    }
+
+    console.log('Mysql conectado');
+});
+
+app.post('/usuarios', (req, res) => {
+    const nome = req.body.nome;
+    const idade = req.body.idade;
+    const email = req.body.email;
+    const cidade = req.body.cidade;
+
+    const sql =
+    `INSERT INTO usuarios
+     (nome, idade, email, cidade)
+      VALUES (?, ?, ?, ?)`;
+
+    conexao.query(
+        sql,
+        [nome, idade, email, cidade],
+
+        (erro, resultado) => {
+
+            if (erro) {
+                console.log(erro);
+                return;
+
+                res.json({
+                    mensagem: 'Usuario criado com sucesso',
+                });
+            };
+        });
 
 //Cria rota GET - Principal 
 
@@ -38,8 +72,6 @@ app.get("/", (req, res) => {
 
     }); 
 
-  
-
 }); 
 
   
@@ -48,210 +80,24 @@ app.get("/", (req, res) => {
 
 app.get('/usuarios', (req, res) => { 
 
-    const usuarios = [ 
+    const sql = 'SELECT * FROM usuarios'; 
 
-    { 
+    conexao.query(sql, (erro, resultados) => {
 
-        id: 1, 
+        if (erro) {
 
-        nome: 'Maria', 
+            console.log(erro);
 
-        idade: 12, 
-
-        email: 'maria@1', 
-
-        cidade: 'itu' 
-
-    }, 
-
+            return;
+        }
   
+        res.json(resultados); 
 
-    { 
-
-        id: 2, 
-
-        nome: 'Mario', 
-
-        idade: 21, 
-
-        email: 'mario@10', 
-
-        cidade: 'itupeva' 
-
-    }, 
-
-  
-
-    { 
-
-        id: 3, 
-
-        nome: 'Joao', 
-
-        idade: 33, 
-
-        email: 'joao@123', 
-
-        cidade: 'sao paulo' 
-
-    }, 
-
-  
-
-    { 
-
-        id: 4, 
-
-        nome: 'Luana', 
-
-        idade: 5, 
-
-        email: 'lua@21', 
-
-        cidade: 'salto' 
-
-    }, 
-
-] 
-
-  
-
-        res.json(usuarios); 
-
-  
+    });
 
 }); 
-
- 
-
-app.get('/produtos', (req, res) => { 
-
-    const produtos = [ 
-
-        { 
-
-            nome: 'Carregador', 
-
-            preco: 20, 
-
-            uni_estoque: 100, 
-
-        }, 
-
- 
-
-        { 
-
-            nome: 'Mouse', 
-
-            preco: 27, 
-
-            uni_estoque: 33, 
-
-        } 
-
-    ] 
-
-            res.json(produtos); 
-
-}); 
-
- 
-
-app.get('/filmes', (req, res) => { 
-
-    const filmes = [ 
-
-        { 
-
-            nome: 'Panico', 
-
-            genero: 'Suspense' 
-
-        }, 
-
- 
-
-        { 
-
-            nome: 'Imagine me and you', 
-
-            genero: 'Romance' 
-
-        } 
-
-    ] 
-
-            res.json(filmes); 
-
-}); 
-
- 
-
- 
-
-app.get('/celulares', (req, res) => { 
-
-    const celulares = [ 
-
-        { 
-
-            nome: 'Motorola  Moto e40', 
-
-            memoria: '64 GB' 
-
-        }, 
-
- 
-
-        { 
-
-            nome: ' iPhone 13', 
-
-            memoria: '128 GB' 
-
-        } 
-
-    ] 
-
-            res.json(celulares); 
-
-}); 
-
- 
-
-app.get('/jogos', (req, res) => { 
-
-    const jogos = [ 
-
-        { 
-
-            nome: 'Minecraft', 
-
-            genero: 'Sandbox' 
-
-        }, 
-
- 
-
-        { 
-
-            nome: 'The Last of Us', 
-
-            genero: 'Survival horror' 
-
-        } 
-
-    ] 
-
-            res.json(jogos); 
-
-}); 
-
-
 
 //Inicia servidor 
-
 app.listen(3000, () => { 
 
     console.log('Servidor rodando'); 
@@ -268,3 +114,4 @@ app.listen(3000, () => {
 // acessar no navegador: http://localhost:3000/ (rota principal)
 // rodar no terminal: npm install mysql2
   
+});
